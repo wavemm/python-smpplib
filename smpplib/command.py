@@ -338,6 +338,15 @@ class Command(pdu.PDU):
                     continue
                 raise
 
+            # SMSCs speaking a newer SMPP version send optional parameters on
+            # PDUs that v3.4 does not define them for, e.g. dpf_result on
+            # submit_sm_resp (valid in v5.0).
+            if field not in self.params and self.allow_unknown_opt_params:
+                logger.debug(
+                    "Optional parameter %s is not defined for %s, skipping", field, self.command)
+                pos += length
+                continue
+
             param = self.params[field]
             if param.type is int:
                 data, pos = self._parse_int(field, data, pos)
